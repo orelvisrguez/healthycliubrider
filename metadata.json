@@ -1,0 +1,6 @@
+{
+  "name": "The Healthy Club - Panel de Logística",
+  "description": "Panel de administración y gestión logística web para The Healthy Club. Creación de rutas, gestión de repartidores y monitoreo en vivo de viandas saludables en CABA.",
+  "requestFramePermissions": ["geolocation", "notifications"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

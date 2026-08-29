@@ -1,0 +1,129 @@
+{
+  "$schema": "https://firebase.google.com/docs/firestore/blueprint.schema.json",
+  "entities": {
+    "users": {
+      "title": "Users",
+      "description": "Usuarios del sistema con roles de Administrador o Repartidor",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "driver"] },
+        "avatarUrl": { "type": "string" },
+        "driverId": { "type": "string" },
+        "zone": { "type": "string" },
+        "vehicle": { "type": "string" },
+        "status": { "type": "string" },
+        "password": { "type": "string" },
+        "lastLogin": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "role"]
+    },
+    "drivers": {
+      "title": "Drivers",
+      "description": "Repartidores de la flota logística de The Healthy Club",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "vehicle": { "type": "string", "enum": ["moto", "bici", "auto", "utilitario"] },
+        "licensePlate": { "type": "string" },
+        "zone": { "type": "string" },
+        "shift": { "type": "string" },
+        "status": { "type": "string", "enum": ["disponible", "en_ruta", "inactivo"] },
+        "maxBagCapacity": { "type": "number" },
+        "currentRouteId": { "type": "string" },
+        "currentRouteName": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "completedTodayCount": { "type": "number" },
+        "rating": { "type": "number" },
+        "activeSince": { "type": "string" }
+      },
+      "required": ["id", "name", "phone", "vehicle", "licensePlate", "zone", "status", "maxBagCapacity"]
+    },
+    "unassigned_orders": {
+      "title": "Unassigned Orders",
+      "description": "Pedidos pendientes de despacho listos para ser asignados a rutas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderNumber": { "type": "number" },
+        "clientName": { "type": "string" },
+        "clientPhone": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "address": { "type": "string" },
+        "floorApt": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "city": { "type": "string" },
+        "postalCode": { "type": "string" },
+        "coordinates": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "timeWindow": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "prepaid"] },
+        "amountToCollect": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "delivered", "failed"] },
+        "packageTitle": { "type": "string" },
+        "mealsCount": { "type": "number" },
+        "mealsList": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "thermalBagCode": { "type": "string" },
+        "clientNotes": { "type": "string" }
+      },
+      "required": ["id", "orderNumber", "clientName", "address", "neighborhood", "paymentMethod", "amountToCollect", "status", "mealsCount"]
+    },
+    "routes": {
+      "title": "Routes",
+      "description": "Hojas de ruta activas y finalizadas para los repartidores",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "routeCode": { "type": "string" },
+        "name": { "type": "string" },
+        "driverId": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPhone": { "type": "string" },
+        "driverVehicle": { "type": "string" },
+        "driverAvatar": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "in_progress", "completed"] },
+        "stops": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "createdAt": { "type": "string" },
+        "zoneTag": { "type": "string" },
+        "totalViandas": { "type": "number" },
+        "totalCashToCollect": { "type": "number" },
+        "totalCashCollected": { "type": "number" }
+      },
+      "required": ["id", "routeCode", "name", "driverId", "driverName", "status", "stops", "totalViandas"]
+    },
+    "activity_log": {
+      "title": "Activity Log",
+      "description": "Bitácora en tiempo real de eventos logísticos, cobros y entregas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "type": { "type": "string", "enum": ["delivered", "failed", "route_assigned", "driver_created", "order_created", "payment_received"] },
+        "orderNumber": { "type": "number" },
+        "clientName": { "type": "string" },
+        "driverName": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "type", "clientName", "driverName", "status"]
+    }
+  }
+}
