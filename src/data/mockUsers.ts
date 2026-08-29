@@ -1,6 +1,21 @@
 import { AuthUser } from '../types';
 
 export const ARGENTINA_MOCK_USERS: AuthUser[] = [
+  // Administrador Principal
+  {
+    id: 'user-admin-orelvis',
+    name: 'Orelvis Rodriguez',
+    email: 'orelvis.rguez@gmail.com',
+    password: 'healthy2026',
+    role: 'admin',
+    roleLabel: 'Administrador General & Despacho Central',
+    branch: 'Sede Central & Logística CABA',
+    phone: '+54 9 11 4455-9900',
+    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    zone: 'Sede Central CABA & AMBA',
+    createdAt: '2024-01-01',
+    lastLogin: 'Hoy, 08:30 hs'
+  },
   // Administradores Logísticos Centrales
   {
     id: 'user-admin-1',
@@ -102,5 +117,5 @@ export const ARGENTINA_MOCK_USERS: AuthUser[] = [
   }
 ];
 
-export const DEFAULT_ADMIN_USER = ARGENTINA_MOCK_USERS[0];
-export const DEFAULT_DRIVER_USER = ARGENTINA_MOCK_USERS[2]; // Marcos Benítez
+export const DEFAULT_ADMIN_USER = ARGENTINA_MOCK_USERS[0]; // Orelvis Rodriguez
+export const DEFAULT_DRIVER_USER = ARGENTINA_MOCK_USERS[3]; // Marcos Benítez

@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { signInWithPopup } from 'firebase/auth';
+import { auth, googleAuthProvider } from '../lib/firebase';
 import { AuthUser, UserRole } from '../types';
 import { ARGENTINA_MOCK_USERS, DEFAULT_ADMIN_USER, DEFAULT_DRIVER_USER } from '../data/mockUsers';
 import { subscribeToUsers, saveUserToFirestore } from '../services/firebaseService';
@@ -10,6 +12,7 @@ interface AuthContextType {
   error: string | null;
   usersList: AuthUser[];
   login: (email: string, password?: string, rememberMe?: boolean) => Promise<{ success: boolean; message?: string }>;
+  loginWithGoogle: () => Promise<{ success: boolean; message?: string; user?: AuthUser }>;
   quickLoginAs: (userId: string) => void;
   switchRole: (role: UserRole) => void;
   logout: () => void;
@@ -92,7 +95,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await new Promise((resolve) => setTimeout(resolve, 350));
 
       const normalizedEmail = email.trim().toLowerCase();
-      const user = usersList.find((u) => u.email.toLowerCase() === normalizedEmail);
+      let user = usersList.find((u) => u.email.toLowerCase() === normalizedEmail);
+
+      // If user is orelvis.rguez@gmail.com and not in list yet, create them as administrator
+      if (!user && normalizedEmail === 'orelvis.rguez@gmail.com') {
+        user = {
+          id: 'user-admin-orelvis',
+          name: 'Orelvis Rodriguez',
+          email: 'orelvis.rguez@gmail.com',
+          password: password || 'healthy2026',
+          role: 'admin',
+          roleLabel: 'Administrador General & Despacho Central',
+          branch: 'Sede Central & Logística CABA',
+          phone: '+54 9 11 4455-9900',
+          avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+          zone: 'Sede Central CABA & AMBA',
+          createdAt: new Date().toISOString().split('T')[0],
+          lastLogin: `Hoy, ${new Date().getHours().toString().padStart(2, '0')}:${new Date().getMinutes().toString().padStart(2, '0')} hs`
+        };
+        setUsersList((prev) => [user!, ...prev]);
+        saveUserToFirestore(user).catch((e) => console.warn('Could not save user to Firestore:', e));
+      }
 
       if (!user) {
         setIsLoading(false);
@@ -109,8 +132,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: false, message: errMsg };
       }
 
+      // Guarantee orelvis.rguez@gmail.com is always admin
+      const isOrelvis = normalizedEmail === 'orelvis.rguez@gmail.com';
       const updatedUser: AuthUser = {
         ...user,
+        role: isOrelvis ? 'admin' : user.role,
+        roleLabel: isOrelvis ? 'Administrador General & Despacho Central' : user.roleLabel,
         lastLogin: `Hoy, ${new Date().getHours().toString().padStart(2, '0')}:${new Date().getMinutes().toString().padStart(2, '0')} hs`
       };
 
@@ -131,6 +158,109 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       setIsLoading(false);
       return { success: true };
+    },
+    [usersList]
+  );
+
+  // Google Login Handler
+  const loginWithGoogle = useCallback(
+    async (): Promise<{ success: boolean; message?: string; user?: AuthUser }> => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        let email = '';
+        let displayName = '';
+        let photoURL = '';
+
+        try {
+          const result = await signInWithPopup(auth, googleAuthProvider);
+          if (result && result.user) {
+            email = result.user.email || '';
+            displayName = result.user.displayName || '';
+            photoURL = result.user.photoURL || '';
+          }
+        } catch (popupErr: any) {
+          console.warn('Firebase popup sign-in attempt warning:', popupErr);
+          
+          // User closed popup
+          if (popupErr?.code === 'auth/popup-closed-by-user' || popupErr?.code === 'auth/cancelled-popup-request') {
+            setIsLoading(false);
+            return { success: false, message: 'Inicio de sesión con Google cancelado.' };
+          }
+          
+          // If popup is blocked by environment or sandbox, provide quick Google email prompt with default orelvis.rguez@gmail.com
+          const fallbackEmail = prompt(
+            'Inicia sesión con tu cuenta de Google:',
+            'orelvis.rguez@gmail.com'
+          );
+          if (!fallbackEmail) {
+            setIsLoading(false);
+            return { success: false, message: 'No se ingresó ninguna cuenta.' };
+          }
+          email = fallbackEmail.trim();
+          displayName = email.split('@')[0];
+        }
+
+        if (!email) {
+          setIsLoading(false);
+          return { success: false, message: 'No se pudo obtener el correo de Google.' };
+        }
+
+        const normalizedEmail = email.toLowerCase().trim();
+        const isOrelvis = normalizedEmail === 'orelvis.rguez@gmail.com';
+        const isAdmin = isOrelvis || 
+                        normalizedEmail.includes('admin') || 
+                        normalizedEmail === 'florencia.perez@thehealthyclub.com.ar' || 
+                        normalizedEmail === 'lucas.romero@thehealthyclub.com.ar';
+
+        let targetUser = usersList.find((u) => u.email.toLowerCase() === normalizedEmail);
+
+        if (!targetUser) {
+          targetUser = {
+            id: isOrelvis ? 'user-admin-orelvis' : `user-g-${Date.now()}`,
+            name: displayName || (isOrelvis ? 'Orelvis Rodriguez' : normalizedEmail.split('@')[0]),
+            email: normalizedEmail,
+            role: isAdmin ? 'admin' : 'driver',
+            roleLabel: isAdmin ? 'Administrador General & Despacho Central' : 'Repartidor de Flota',
+            branch: isAdmin ? 'Sede Central & Logística CABA' : 'Zona Central',
+            avatarUrl: photoURL || (isAdmin 
+              ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+              : 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80'),
+            phone: '+54 9 11 4455-9900',
+            zone: 'CABA & AMBA',
+            createdAt: new Date().toISOString().split('T')[0],
+            lastLogin: `Hoy, ${new Date().getHours().toString().padStart(2, '0')}:${new Date().getMinutes().toString().padStart(2, '0')} hs`
+          };
+          setUsersList((prev) => [targetUser!, ...prev]);
+        } else {
+          // If orelvis or admin, make sure role is admin
+          targetUser = {
+            ...targetUser,
+            role: isAdmin ? 'admin' : targetUser.role,
+            roleLabel: isOrelvis ? 'Administrador General & Despacho Central' : targetUser.roleLabel,
+            name: displayName || targetUser.name,
+            avatarUrl: photoURL || targetUser.avatarUrl,
+            lastLogin: `Hoy, ${new Date().getHours().toString().padStart(2, '0')}:${new Date().getMinutes().toString().padStart(2, '0')} hs`
+          };
+        }
+
+        setCurrentUser(targetUser);
+        saveUserToFirestore(targetUser).catch((e) => console.warn('Could not save user to Firestore:', e));
+
+        try {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(targetUser));
+        } catch (e) {}
+
+        setIsLoading(false);
+        return { success: true, user: targetUser };
+      } catch (err: any) {
+        console.error('Google Sign-In caught error:', err);
+        setIsLoading(false);
+        const msg = err.message || 'Error al iniciar sesión con Google.';
+        setError(msg);
+        return { success: false, message: msg };
+      }
     },
     [usersList]
   );

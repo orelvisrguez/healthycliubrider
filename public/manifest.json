@@ -1,0 +1,48 @@
+{
+  "name": "The Healthy Club - Repartidores",
+  "short_name": "THC Repartidor",
+  "description": "App PWA de entregas, viandas saludables y gestión de rutas en tiempo real para repartidores de The Healthy Club en CABA & AMBA.",
+  "start_url": "/?pwa=driver",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0a09",
+  "theme_color": "#15803d",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["business", "productivity", "food"],
+  "shortcuts": [
+    {
+      "name": "Mis Entregas",
+      "short_name": "Entregas",
+      "description": "Ver mis paradas de viandas asignadas",
+      "url": "/?pwa=driver&tab=stops",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Rendición de Cobranzas",
+      "short_name": "Cobranzas",
+      "description": "Ver efectivo recaudado hoy",
+      "url": "/?pwa=driver&tab=summary",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

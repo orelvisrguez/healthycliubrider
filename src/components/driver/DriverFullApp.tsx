@@ -30,6 +30,7 @@ import { NotificationDrawer } from '../NotificationDrawer';
 import { DispatcherSimulatorModal } from '../DispatcherSimulatorModal';
 import { MobileFrame } from '../MobileFrame';
 import { BrandLogo } from '../BrandLogo';
+import { PWAInstallBanner } from '../pwa/PWAInstallBanner';
 
 interface DriverFullAppProps {
   stops: DeliveryStop[];
@@ -197,6 +198,9 @@ export const DriverFullApp: React.FC<DriverFullAppProps> = ({
           </div>
         </div>
       </header>
+
+      {/* PWA Mobile Installation Prompt Banner */}
+      <PWAInstallBanner variant="driver" />
 
       {/* Main Content Area */}
       <main className="flex-1 flex items-center justify-center p-0 sm:p-4 overflow-y-auto">

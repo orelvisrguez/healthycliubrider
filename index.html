@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#15803d" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="THC Repartidor" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
     <title>The Healthy Club - Panel de Logística</title>
     <meta name="description" content="Panel de administración y gestión logística web para The Healthy Club. Creación de rutas, gestión de repartidores y monitoreo en vivo de viandas saludables en CABA." />
     <meta property="og:title" content="The Healthy Club - Panel de Logística" />
@@ -15,6 +20,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script>
+      // Service Worker Registration for PWA support
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js').then(
+            function(registration) {
+              console.log('PWA ServiceWorker registration successful with scope: ', registration.scope);
+            },
+            function(err) {
+              console.log('PWA ServiceWorker registration failed: ', err);
+            }
+          );
+        });
+      }
+    </script>
   </head>
   <body class="bg-[#f4f4f5] text-stone-900 antialiased font-sans">
     <div id="root"></div>
